@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swap Sahayak — Hindi me coin ke jawab</title>
+<style>
+body{font-family:sans-serif;background:#14142b;color:#fff;margin:0;display:flex;justify-content:center}
+.wrap{width:min(640px,94vw);padding:20px}
+h1{font-size:24px} .sub{color:#bbb;font-size:14px}
+#chat{background:#1e1e3f;border-radius:14px;padding:16px;min-height:320px;max-height:55vh;overflow:auto}
+.msg{margin:10px 0;line-height:1.55;font-size:15px}
+.me{text-align:right}.me span{background:#ff8c42;padding:8px 12px;border-radius:14px;display:inline-block}
+.bot span{background:#2c2c55;padding:8px 12px;border-radius:14px;display:inline-block}
+.row{display:flex;gap:8px;margin-top:12px}
+input{flex:1;padding:12px;border-radius:10px;border:1px solid #444;background:#1e1e3f;color:#fff}
+button{padding:12px 18px;border:0;border-radius:10px;background:#ff8c42;color:#fff;font-weight:bold;cursor:pointer}
+.chips{margin-top:10px}.chip{display:inline-block;background:#2c2c55;border-radius:16px;padding:6px 12px;margin:4px;font-size:13px;cursor:pointer}
+footer{margin-top:16px;font-size:13px;color:#aaa}
+</style></head><body><div class="wrap">
+<h1>🤖 Swap Sahayak</h1>
+<p class="sub">Hindi me poochho, live jawab milega. Rate, minimum, address jaanch — sab yahin.</p>
+<div id="chat"></div>
+<div class="chips">
+<span class="chip">0.01 BTC ka XMR kitna milega?</span>
+<span class="chip">Minimum kitna hai?</span>
+<span class="chip">Seed words kisi ko dun kya?</span>
+<span class="chip">Rate pakka hota hai kya?</span>
+</div>
+<div class="row"><input id="q" placeholder="Apna sawaal likho..."><button id="send">Bhejo</button></div>
+<footer>GhostSwap = bina account coin badlo, coin seedha tumhare wallet me. Rate estimate hota hai, chhoti amount se test pehle karo.</footer>
+</div>
+<script>
+const chat=document.getElementById('chat');
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;const s=document.createElement('span');s.textContent=text;d.appendChild(s);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+add('Namaskar! Main Swap Sahayak hoon. Rate poochho, minimum poochho, ya address chipka do — main jaanch dunga.','bot');
+function checkAddress(a){
+  if(/^0x[0-9a-fA-F]{40}$/.test(a))return '❌ Ye Ethereum wala address hai, Monero ka nahi. Ruk jao.';
+  if(!/^[1-9A-HJ-NP-Za-km-z]+$/.test(a))return '❌ Isme galat akshar hain. Nakli lagta hai.';
+  if(a.length===95&&a[0]==='4')return '✅ Format sahi hai — standard Monero address lagta hai.';
+  if(a.length===95&&a[0]==='8')return '✅ Format sahi hai — subaddress lagta hai.';
+  if(a.length===106&&a[0]==='4')return '✅ Format sahi hai — integrated address lagta hai.';
+  return '❌ Lambai '+a.length+' hai. Monero address 95 ya 106 akshar ka hota hai.';
+}
+async function liveRate(){
+  try{
+    const r=await fetch('/api/rate');
+    const d=await r.json();
+    const rows=(d.rates||[]).map(x=>x.label+' → '+x.amount+' XMR').join(' | ');
+    return rows?('Live rate abhi: '+rows+'. Ye estimate hai, badalta rehta hai.'):'Rate abhi nahi mila, thodi der baad poochho.';
+  }catch(e){return 'Rate wala server abhi so raha hai, ek minute baad phir poochho.';}
+}
+async function answer(q){
+  const t=q.toLowerCase();
+  const addr=q.trim();
+  if(addr.length>=40&&!addr.includes(' '))return checkAddress(addr);
+  if(t.includes('seed'))return 'Bilkul nahi! Seed words matlab ghar ki chaabi. Jo chaabi maange, wo chor hai — chahe wo support team hi kyun na bole.';
+  if(t.includes('minimum')||t.includes('kam se kam'))return 'Har coin ka minimum alag hota hai aur rate ke saath badalta hai. Badalne se pehle screen par minimum dikhta hai — usse kam bheja toh swap atak sakta hai. Hamesha minimum se upar, aur pehle chhoti amount se test.';
+  if(t.includes('pakka')||t.includes('estimate'))return 'Rate pakka nahi hota, estimate hota hai. Screen wala rate usi pal ka hai, deposit confirm hone tak badal sakta hai.';
+  if(t.includes('rate')||t.includes('kitna milega')||t.includes('btc')||t.includes('xmr')||t.includes('usdt'))return await liveRate();
+  if(t.includes('account')||t.includes('kyc')||t.includes('pehchan'))return 'Standard swap me account nahi khulta, naam nahi manga jata. Lekin badi amount par kuch jagah pehchan maang sakti hain — vaada koi nahi kar sakta.';
+  if(t.includes('wallet'))return 'Coin apne wallet me rakho, chaabi apne paas. Exchange par coin matlab parchi haath me, asli cheez dusre ke paas.';
+  return 'Ye sawaal mere samajh se bahar hai. Rate, minimum, seed words, ya address — in par poochho, turant jawab dunga.';
+}
+async function send(){
+  const inp=document.getElementById('q');const q=inp.value.trim();if(!q)return;
+  add(q,'me');inp.value='';add(await answer(q),'bot');
+}
+document.getElementById('send').addEventListener('click',send);
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{document.getElementById('q').value=c.textContent;send();}));
+</script></body></html>
