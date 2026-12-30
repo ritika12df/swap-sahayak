@@ -1,14 +1,42 @@
-# Swap Sahayak — Hindi Agent
+# Swap Sahayak 🤖
 
-Hindi me chat agent: live rate, minimum, address jaanch, seed words ke jawab.
+Hindi me poochho, live jawab milega.
 
-## Render par lagana
-1. GitHub repository `swap-sahayak` me ye files dalo: server.js, package.json, public folder
-2. Render par New Web Service banao, repository chuno
-3. Build Command: `npm install` — Start Command: `node server.js`
-4. Environment me do cheezein dalo: `GHOSTSWAP_PUBLIC_KEY` aur `GHOSTSWAP_SECRET` (wahi jo Swap Desk me hain, chat me kabhi mat bhejna)
-5. Deploy dabao, link milega
+Swap Sahayak ek chhota Hindi chat agent hai jo coin badalne ke aam sawaalon ke jawab deta hai — live rate, minimum amount, address ki jaanch, seed words ki suraksha, aur rate pakka hota hai ya estimate.
 
-Chaabi sirf server par rehti hai, page par kabhi nahi dikhti.
+**Live:** https://swap-sahayak.onrender.com/
 
-GhostSwap = bina account coin badlo, coin seedha tumhare wallet me.
+## Ye kya karta hai
+
+- **Live rate** — paanch jodiyon ka taaza rate (BTC, ETH, USDT, SOL, LTC → XMR)
+- **Minimum jaankari** — har coin ka minimum samjhata hai
+- **Address jaanch** — lamba address chipkao, format check karke batata hai
+- **Seed words suraksha** — seed words kisi ko kyun nahi dene chahiye
+- **Rate ki sachhai** — rate estimate hota hai, pakka nahi
+
+## Kaise banaya
+
+Ye agent GhostSwap API se bana hai. Server API se live quote laata hai aur page par dikhata hai. API ki chaabiyan server par surakshit rehti hain, page par kabhi nahi aati.
+
+GhostSwap se bina account coin badlo, coin seedha tumhare wallet me.
+
+## Chalana kaise hai
+
+npm install
+node server.js
+
+Server ke liye do environment variables chahiye:
+
+- `GHOSTSWAP_PUBLIC_KEY`
+- `GHOSTSWAP_SECRET`
+
+## Dhyaan do
+
+- Rate estimate hota hai, deposit confirm hone tak badal sakta hai
+- Nayi jagah chhoti amount se test pehle karo, lekin minimum se upar
+- Address chipkane ke baad pehle chaar aur aakhri chaar akshar milao
+- Seed words kisi ko mat do — na mujhe, na kisi support ko
+
+---
+
+Banaya Ritika Srivastava ne. Chaabi meri, coin mera. 🗝️
